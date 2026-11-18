@@ -27,6 +27,13 @@ import kotlin.math.sqrt
 const val MAX_DRIVE_HOURS_DE = 5.0
 const val DEAL_THRESHOLD = 0.08
 const val SUSPICIOUS = 0.33
+
+/** Ručně vybrané inzeráty -> záložka "⭐ Doporučuju" (klíč "zdroj:id" -> krátká poznámka; pořadí = pořadí v záložce). */
+val RECOMMENDED = linkedMapOf(
+    "Motorkáři.cz:2140797" to "1. volba – Gen 3, 1 567 km, 1. majitel; ověř VIN a 1. registraci",
+    "Bazoš:226251833" to "2. volba – 1. majitel, servis KTM Autonova; usmlouvat ~105 tis.",
+    "Bazoš:226422782" to "3. volba – 2. majitel, IXIL (ověř homologaci); usmlouvat ~105 tis.",
+)
 private const val NEW_BADGE_HOURS = 48L
 private const val DETAIL_CACHE_DAYS = 5L
 private const val UNKNOWN_YEAR_MIN_CZK = 80_000
@@ -281,7 +288,10 @@ class Pipeline(private val ctx: Context) {
             else -> rest += c
         }
         val qs = cards.filter { it.qs && it.year != null }
+        val recOrder = RECOMMENDED.keys.toList()
+        val rec = cards.filter { it.key in RECOMMENDED }.sortedBy { recOrder.indexOf(it.key) }
         val sections = listOf(
+            Section("rec", "⭐ Doporučuju", "Ručně vybrané – můžou být i v jiné sekci", rec),
             Section("deal", "🔥 Zajímavá cena", "Aspoň o ${(DEAL_THRESHOLD * 100).toInt()} % levnější než medián stejného ročníku", deal.sortedByDescending { it.dealPct }),
             Section("exhaust", "🔊 Laděný výfuk", "Akrapovič, Arrow, SC-Project, Remus…", exh.sortedBy { it.priceCzk }),
             Section("qs", "⚡ Quickshifter", "Všechny s QS – můžou být i v jiné sekci", qs.sortedBy { it.priceCzk }),

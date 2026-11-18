@@ -37,6 +37,14 @@ TRANSLATE_TO = "en"               # do jakého jazyka překládat inzeráty ("" 
 DETAIL_VERSION = 2               # zvýšit, když se mění, co se z detailu čte -> cache se obnoví
 REQUEST_DELAY = 1.0               # pauza mezi požadavky (s), ať bazary nezatěžujeme
 
+# Ručně vybrané inzeráty -> sekce "⭐ Doporučuju" úplně nahoře (klíč "zdroj:id", hodnota = krátká poznámka).
+# Pořadí tady = pořadí v reportu. Inzerát, který zmizí z bazaru, se prostě přestane zobrazovat.
+RECOMMENDED = {
+    "Motorkáři.cz:2140797": "1. volba – Gen 3, 1 567 km, 1. majitel; ověř VIN a 1. registraci",
+    "Bazoš:226251833": "2. volba – 1. majitel, servis KTM Autonova; usmlouvat ~105 tis.",
+    "Bazoš:226422782": "3. volba – 2. majitel, IXIL (ověř homologaci); usmlouvat ~105 tis.",
+}
+
 PRAGUE = (50.0755, 14.4378)
 BASE = Path(__file__).resolve().parent
 STATE_FILE = BASE / "state.json"
@@ -734,6 +742,7 @@ def run(notify=True, open_report=False):
 
     # 6) sekce v pořadí, které chceš
     sections = [
+        ("rec", "⭐ Doporučuju", "Ručně vybrané inzeráty – můžou být zároveň i v jiné sekci.", []),
         ("deal", "🔥 Zajímavá cena", "Aspoň o {:.0f} % levnější než medián stejné generace.".format(DEAL_THRESHOLD * 100), []),
         ("exhaust", "🔊 Laděný výfuk", "Akrapovič, Arrow, SC-Project, Remus… (ze značky nebo popisu).", []),
         ("qs", "⚡ Quickshifter", "Všechny motorky s quickshifterem – můžou být zároveň i v jiné sekci.", []),
@@ -754,6 +763,9 @@ def run(notify=True, open_report=False):
         else:
             sec["rest"].append(x)
     sec["qs"] += [x for x in final if x["qs"] and x["year"] is not None]
+    order = list(RECOMMENDED)
+    sec["rec"] += sorted((x for x in final if f"{x['source']}:{x['id']}" in RECOMMENDED),
+                         key=lambda x: order.index(f"{x['source']}:{x['id']}"))
     sec["deal"].sort(key=lambda x: -x["deal_pct"])
     for k in ("exhaust", "qs", "my", "rest", "unknown"):
         sec[k].sort(key=lambda x: x["price_czk"])
@@ -782,6 +794,9 @@ def fmt_czk(v):
 
 def card(x):
     badges = []
+    rec = RECOMMENDED.get(f"{x['source']}:{x['id']}")
+    if rec:
+        badges.append(f'<span class="b rec">⭐ {escape(rec)}</span>')
     if x["is_new"]:
         badges.append('<span class="b new">NOVÉ</span>')
     if x["deal"]:
@@ -887,7 +902,7 @@ h2{{margin:0;font-size:20px}}.cnt{{color:var(--mut);font-weight:400}}summary p{{
 .title{{font-weight:600}}.meta,.loc{{color:var(--mut);font-size:13px}}
 .badges{{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0}}.b{{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--line)}}
 .b.new{{background:var(--new-bg);color:var(--new)}}.b.deal,.b.drop{{background:var(--deal-bg);color:var(--deal)}}
-.b.exh{{background:var(--exh-bg);color:var(--exh)}}.b.qs{{background:var(--qs-bg);color:var(--qs)}}.b.my{{background:var(--my-bg);color:var(--my)}}.b.dmg{{background:var(--dmg-bg);color:var(--dmg)}}
+.b.rec{{background:#ffe9a8;color:#6b4e00}}.b.exh{{background:var(--exh-bg);color:var(--exh)}}.b.qs{{background:var(--qs-bg);color:var(--qs)}}.b.my{{background:var(--my-bg);color:var(--my)}}.b.dmg{{background:var(--dmg-bg);color:var(--dmg)}}
 .desc{{font-size:12.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 footer{{color:var(--mut);font-size:13px;margin-top:30px}}footer a{{color:inherit}}
 .hide{{display:none!important}}

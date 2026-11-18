@@ -15,6 +15,7 @@ Výsledek je přehledná stránka `report.html` (lokálně i na `http://localhos
 
 Sekce v tomhle pořadí:
 
+0. ⭐ **Doporučuju** – ručně vybrané inzeráty (`RECOMMENDED` v `duke_scraper.py`, v aplikaci v `Pipeline.kt`)
 1. 🔥 **Zajímavá cena** – aspoň o 8 % pod mediánem stejného ročníku
 2. 🔊 **Laděný výfuk** – Akrapovič, Arrow, SC-Project, Remus, MIVV…
 3. ⚡ **Quickshifter** – všechny motorky s QS (můžou být i v jiné sekci)

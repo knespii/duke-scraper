@@ -70,6 +70,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import cz.duke390.hlidac.scrape.Card
 import cz.duke390.hlidac.scrape.MIN_YEAR
+import cz.duke390.hlidac.scrape.RECOMMENDED
 import cz.duke390.hlidac.scrape.Report
 import cz.duke390.hlidac.scrape.SUSPICIOUS
 
@@ -310,6 +311,7 @@ private fun ListingCard(c: Card, original: Boolean, open: (String) -> Unit) {
                 Modifier.padding(top = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
+                RECOMMENDED[c.key]?.let { Badge("⭐ $it", b.qs) }
                 if (c.isNew) Badge("NOVÉ", Color(0xFFFF6A00) to Color.White)
                 if (c.deal && c.dealPct != null) Badge("−${(c.dealPct * 100).toInt()} % pod mediánem", b.deal)
                 if ((c.dealPct ?: 0.0) > SUSPICIOUS) Badge("⚠ podezřele levné", b.warn)
